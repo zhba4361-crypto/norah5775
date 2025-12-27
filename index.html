@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة تحكيم وبناء المبادرات</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg1:#0b1220; --bg2:#0f1b33;
+      --card: rgba(255,255,255,.08);
+      --line: rgba(255,255,255,.14);
+      --text:#f3f6ff; --muted: rgba(243,246,255,.75);
+      --accent:#7dd3fc; --accent2:#a78bfa;
+      --good:#34d399; --warn:#fbbf24; --bad:#fb7185;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(125,211,252,.22), transparent 60%),
+        radial-gradient(1000px 600px at 80% 20%, rgba(167,139,250,.22), transparent 60%),
+        linear-gradient(160deg,var(--bg1),var(--bg2));
+    }
+    .bg{
+      position:fixed; inset:0; pointer-events:none;
+      background:
+        radial-gradient(800px 400px at 40% 70%, rgba(52,211,153,.12), transparent 60%),
+        radial-gradient(800px 400px at 70% 70%, rgba(251,191,36,.10), transparent 60%);
+    }
+    .topbar{
+      position:sticky; top:0; z-index:10;
+      display:flex; justify-content:space-between; gap:12px; align-items:center;
+      padding:14px 16px;
+      background: rgba(15,27,51,.55);
+      border-bottom:1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .brand{ display:flex; gap:10px; align-items:center; }
+    .logo{
+      width:40px; height:40px; display:grid; place-items:center;
+      border-radius:12px;
+      background: linear-gradient(135deg, rgba(125,211,252,.25), rgba(167,139,250,.25));
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      font-weight:900;
+    }
+    .title{ font-weight:900; font-size:15px; }
+    .subtitle{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+    .actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .btn{
+      border:1px solid rgba(125,211,252,.35);
+      background: linear-gradient(135deg, rgba(125,211,252,.18), rgba(167,139,250,.18));
+      color:var(--text);
+      padding:10px 12px; border-radius:12px;
+      cursor:pointer; font-weight:800;
+      transition:.2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter:brightness(1.08); }
+    .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+    .btn.ghost{ background: rgba(255,255,255,.06); border:1px solid var(--line); }
+    .btn.danger{ border-color: rgba(251,113,133,.45); background: rgba(251,113,133,.10); }
+
+    .container{ max-width:1180px; margin:16px auto 40px; padding:0 14px; }
+
+    .stepper{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin: 12px 0 14px;
+    }
+    .step{
+      display:flex; gap:8px; align-items:center;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      padding:10px 12px; border-radius:999px;
+      opacity:.75;
+    }
+    .step.active{ opacity:1; border-color: rgba(125,211,252,.40); background: rgba(125,211,252,.10); }
+    .dot{
+      width:26px; height:26px; border-radius:999px; display:grid; place-items:center;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.12);
+      font-weight:900;
+    }
+    .step small{ color:var(--muted); display:block; margin-top:1px; font-size:11px; }
+    .panel{ display:none; }
+    .panel.active{ display:block; }
+
+    .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+    @media (max-width:980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .card h2{ margin:4px 0 12px; font-size:16px; }
+    .row{ margin: 10px 0; }
+    label{ display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+    input,select,textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(9,14,26,.45);
+      color: var(--text);
+      padding: 11px 12px;
+      outline:none;
+      transition:.2s ease;
+    }
+    input:focus,select:focus,textarea:focus{
+      border-color: rgba(125,211,252,.45);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.10);
+    }
+    textarea{ resize: vertical; min-height: 110px; }
+    .two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:640px){ .two{ grid-template-columns:1fr; } }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.06);
+      font-size:12px;
+      color: var(--text);
+    }
+    .badge{
+      display:inline-block; padding:8px 12px; border-radius:999px;
+      font-weight:900; border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+    }
+    .badge.good{ border-color: rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
+    .badge.warn{ border-color: rgba(251,191,36,.5); background: rgba(251,191,36,.12); }
+    .badge.bad{  border-color: rgba(251,113,133,.5); background: rgba(251,113,133,.12); }
+
+    .list{ margin:8px 0 0; padding: 0 18px 0 0; }
+    .list li{ margin:6px 0; color:var(--text); line-height:1.6; }
+    .hint{ margin-top:10px; font-size:12px; color:var(--muted); line-height:1.55; }
+
+    .attachGrid{
+      display:grid; grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px; margin-top:10px;
+    }
+    @media (max-width:980px){ .attachGrid{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width:520px){ .attachGrid{ grid-template-columns: 1fr; } }
+
+    .thumb{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+      border-radius:14px;
+      overflow:hidden;
+      position:relative;
+      min-height: 120px;
+    }
+    .thumb img{ width:100%; height:140px; object-fit:cover; display:block; }
+    .thumb .meta{ padding:8px 10px; font-size:12px; color:var(--muted); }
+    .thumb .x{
+      position:absolute; top:8px; left:8px;
+      border:1px solid rgba(255,255,255,.2);
+      background: rgba(0,0,0,.35);
+      color:#fff;
+      border-radius:10px;
+      padding:6px 8px;
+      cursor:pointer;
+      font-weight:900;
+    }
+
+    .report{
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      padding: 12px;
+    }
+    .reportHeader{
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-start;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .rTitle{ font-weight: 900; font-size: 16px; }
+    .rSub{ font-size: 12px; color: var(--muted); margin-top: 2px; line-height:1.6; }
+    .rBadge{
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      border: 1px solid rgba(125,211,252,.40);
+      background: rgba(125,211,252,.12);
+      white-space:nowrap;
+    }
+    table{ width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; }
+    td{
+      border:1px solid rgba(255,255,255,.12);
+      padding: 9px 10px;
+      vertical-align: top;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+    td.key{
+      width: 32%;
+      color: var(--muted);
+      background: rgba(0,0,0,.10);
+      font-weight: 800;
+    }
+
+    .footer{
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding: 14px 18px;
+      color: var(--muted);
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">★</div>
+      <div>
+        <div class="title">لوحة تحكيم وبناء المبادرات (مرحلتين)</div>
+        <div class="subtitle">تحكيم سريع من الوصف → ثم بناء المبادرة كاملة → طباعة PDF + حفظ + مرفقات</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="btnNew">مستند جديد</button>
+      <button class="btn ghost" id="btnSaveLocal">حفظ محلي</button>
+      <button class="btn ghost" id="btnExport">حفظ للجهاز (JSON)</button>
+      <label class="btn ghost" for="importFile" style="cursor:pointer;">استيراد JSON</label>
+      <input id="importFile" type="file" accept="application/json" hidden />
+      <button class="btn" id="btnPrint" disabled>طباعة / PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="stepper">
+      <div class="step active" id="stepChip1">
+        <div class="dot">1</div>
+        <div>
+          <div><b>تحكيم الفكرة</b></div>
+          <small>اسم + شرح موجز + مرفقات اختيارية</small>
+        </div>
+      </div>
+      <div class="step" id="stepChip2">
+        <div class="dot">2</div>
+        <div>
+          <div><b>بناء المبادرة</b></div>
+          <small>الأهداف + الخطة + المؤشرات + الاستدامة</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="panel active" id="panel1">
+      <div class="grid">
+        <div class="card">
+          <h2>المرحلة الأولى: إدخال الفكرة للتحكيم</h2>
+
+          <div class="row two">
+            <div>
+              <label>اسم صاحبة المبادرة</label>
+              <input id="ownerName" placeholder="مثال: نورة محمد علي" />
+            </div>
+            <div>
+              <label>المدرسة/الجهة</label>
+              <input id="schoolName" placeholder="اسم المدرسة" />
+            </div>
+          </div>
+
+          <div class="row">
+            <label>اسم المبادرة (مختصر)</label>
+            <input id="ideaTitle" placeholder="مثال: مبادرة رفع التحصيل في القراءة" />
+          </div>
+
+          <div class="row">
+            <label>شرح موجز للفكرة (3–6 أسطر)</label>
+            <textarea id="ideaBrief" placeholder="اكتبي وصفاً مختصراً: ماذا ستفعلين؟ لمن؟ كيف؟ وما الأثر المتوقع؟"></textarea>
+          </div>
+
+          <div class="row two">
+            <button class="btn" id="btnJudge">تحكيم الفكرة الآن</button>
+            <button class="btn ghost" id="btnToStep2" disabled>الانتقال لبناء المبادرة</button>
+          </div>
+
+          <div class="hint">
+            ⚠️ التحكيم هنا “آلي” وفق كلمات مفتاحية وجودة الوصف (بدون إنترنت/بدون سيرفر).
+            كلما كان وصفك أدق، كانت النتيجة أفضل.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>نتيجة التحكيم</h2>
+          <div class="row">
+            <span class="pill">الحالة: <span id="judgeStatus" class="badge">—</span></span>
+          </div>
+
+          <div class="row">
+            <label>أسباب التصنيف (توضيح قرار اللوحة)</label>
+            <ul class="list" id="judgeReasons"><li class="muted">أدخلي الفكرة ثم اضغطي تحكيم.</li></ul>
+          </div>
+
+          <div class="row">
+            <label>رفع صور/ملفات داعمة للتحكيم</label>
+            <input id="attachInput" type="file" multiple
+              accept="image/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt" />
+            <div class="hint">✅ الصور يظهر لها معاينة وتدخل في الطباعة. الملفات غير الصور يتم حفظ اسمها فقط (لأن التخزين بدون سيرفر محدود).</div>
+            <div class="attachGrid" id="attachGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" id="panel2">
+      <div class="grid">
+        <div class="card">
+          <h2>المرحلة الثانية: بناء المبادرة كاملة</h2>
+
+          <div class="row two">
+            <div>
+              <label>تاريخ الإعداد</label>
+              <input id="createdAt" readonly />
+            </div>
+            <div>
+              <label>تصنيف اللوحة</label>
+              <input id="finalCategory" readonly />
+            </div>
+          </div>
+
+          <div class="row">
+            <label>الهدف العام</label>
+            <input id="generalGoal" placeholder="مثال: رفع مستوى الإتقان في ..." />
+          </div>
+
+          <div class="row">
+            <label>الأهداف الفرعية (3)</label>
+            <div class="two">
+              <input id="goal1" placeholder="هدف 1" />
+              <input id="goal2" placeholder="هدف 2" />
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <input id="goal3" placeholder="هدف 3" />
+            </div>
+          </div>
+
+          <div class="row">
+            <label>آلية التنفيذ (3 خطوات)</label>
+            <div class="two">
+              <input id="step1" placeholder="خطوة 1" />
+              <input id="step2" placeholder="خطوة 2" />
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <input id="step3" placeholder="خطوة 3" />
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>الفئة المستهدفة</label>
+              <select id="targetGroup">
+                <option>طالبات</option>
+                <option>معلمات</option>
+                <option>موظفات</option>
+                <option>أولياء أمور</option>
+                <option>المجتمع المحلي</option>
+              </select>
+            </div>
+            <div>
+              <label>نطاق التنفيذ</label>
+              <select id="scope">
+                <option>داخل المدرسة</option>
+                <option>بين المدارس</option>
+                <option>مجتمعية</option>
+                <option>عن بُعد</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>مدة التنفيذ</label>
+              <input id="duration" placeholder="مثال: أسبوعين / شهر" />
+            </div>
+            <div>
+              <label>عدد المستفيدين المتوقع</label>
+              <input id="beneficiaries" type="number" min="0" placeholder="مثال: 120" />
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label>الموارد المطلوبة</label>
+              <input id="resources" placeholder="وقت/قاعة/منصة/أدوات..." />
+            </div>
+            <div>
+              <label>الاستدامة</label>
+              <input id="sustainability" placeholder="كيف تستمر بعد التنفيذ؟" />
+            </div>
+          </div>
+
+          <div class="row">
+            <label>مؤشرات قياس الأثر (3) — رقمية قدر الإمكان</label>
+            <div class="two">
+              <input id="kpi1" placeholder="مؤشر 1" />
+              <input id="kpi2" placeholder="مؤشر 2" />
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <input id="kpi3" placeholder="مؤشر 3" />
+            </div>
+          </div>
+
+          <div class="row two">
+            <button class="btn ghost" id="btnBack1">العودة للتحكيم</button>
+            <button class="btn" id="btnBuildReport">تجهيز بطاقة المبادرة للطباعة</button>
+          </div>
+
+          <div class="hint">
+            💡 عند الانتقال للمرحلة الثانية يتم اقتراح أهداف/خطوات/مؤشرات تلقائياً حسب التصنيف والوصف المختصر (يمكن تعديلها بحرية).
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>بطاقة المبادرة (جاهزة للطباعة PDF)</h2>
+          <div class="report" id="reportBox">
+            <div class="reportHeader">
+              <div>
+                <div class="rTitle" id="rTitle">—</div>
+                <div class="rSub" id="rMeta">—</div>
+              </div>
+              <div class="rBadge" id="rBadge">—</div>
+            </div>
+
+            <table id="reportTable"></table>
+
+            <div class="hint" style="margin-top:10px;">
+              ✅ اضغطي زر “طباعة / PDF” من الأعلى لحفظ الملف PDF.  
+              📌 في الجوال: مشاركة → طباعة → حفظ كـ PDF (حسب جهازك).
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <label>الصور المرفقة (ستظهر في الطباعة)</label>
+            <div class="attachGrid" id="attachGrid2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div>© لوحة تحكيم وبناء المبادرات — نسخة GitHub (بدون سيرفر)</div>
+    <div>حفظ محلي + حفظ للجهاز + طباعة PDF + مرفقات</div>
+  </footer>
+
+  <script>
+    /* =========================
+       STATE + HELPERS
+    ========================= */
+    const LS_KEY = "initiative_board_v2_doc";
+    const LS_ATTACH_KEY = "initiative_board_v2_attachments";
+    const MAX_IMAGE_COUNT = 9; // لمنع التضخم
+
+    const $ = (id) => document.getElementById(id);
+
+    const state = {
+      step: 1,
+      category: "",
+      categoryTone: "warn", // good/warn/bad
+      reasons: [],
+      attachments: {
+        images: [],  // {name, type, dataUrl}
+        files: []    // {name, type, size}
+      }
+    };
+
+    function nowString(){
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      const hh = String(d.getHours()).padStart(2,"0");
+      const mi = String(d.getMinutes()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    function escapeHtml(s){
+      return (s||"").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+    function norm(s){
+      return (s||"").toString().trim().toLowerCase().replace(/\s+/g," ");
+    }
+
+    function setStep(n){
+      state.step = n;
+      $("panel1").classList.toggle("active", n===1);
+      $("panel2").classList.toggle("active", n===2);
+      $("stepChip1").classList.toggle("active", n===1);
+      $("stepChip2").classList.toggle("active", n===2);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    function clearAll(){
+      // fields
+      ["ownerName","schoolName","ideaTitle","ideaBrief","generalGoal","goal1","goal2","goal3","step1","step2","step3",
+       "duration","beneficiaries","resources","sustainability","kpi1","kpi2","kpi3"
+      ].forEach(id=>$(id).value="");
+
+      $("targetGroup").selectedIndex = 0;
+      $("scope").selectedIndex = 0;
+
+      // state
+      state.category = "";
+      state.categoryTone = "warn";
+      state.reasons = [];
+      state.attachments = { images:[], files:[] };
+
+      renderJudge();
+      renderAttachments();
+      renderReportEmpty();
+
+      $("btnToStep2").disabled = true;
+      $("btnPrint").disabled = true;
+
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(LS_ATTACH_KEY);
+
+      $("createdAt").value = nowString();
+      setStep(1);
+    }
+
+    $("createdAt").value = nowString();
+
+    /* =========================
+       CLASSIFICATION (تحكيم الفكرة)
+       - تطوع / شراكة / تعاون / مكررة / نوعية
+    ========================= */
+    const K = {
+      volunteering: ["تطوع","تطوعي","خدمة المجتمع","مجتمعية","تبرع","خيري","سقيا","كسوة","إفطار","حملة","تبرعات"],
+      partnership: ["شراكة","شراكات","جامعة","مؤسسة","جمعية","قطاع خاص","مكتب التعليم","جهة","اتفاقية","راعي"],
+      cooperation: ["تعاون","تبادل","تكامل","بين المدارس","مدارس مجاورة","فريق","تنسيق","مشتركة"],
+      qualitySignals: ["مؤشر","قياس","قبلي","بعدي","تحسن","نسبة","رقمي","منصة","تطبيق","تحليل","بيانات","استدامة","تعميم"],
+      repeatedSignals: ["لوحة شرف","إذاعة","تكريم","يوم مفتوح","ركن","مسابقة عامة","مطوية","ملصقات فقط","يوم المعلم","فعاليات فقط"]
+    };
+
+    function judgeIdea(title, brief){
+      const t = norm(title);
+      const b = norm(brief);
+      const text = `${t} ${b}`.trim();
+
+      const reasons = [];
+
+      // قاعدة جودة الوصف
+      const len = text.length;
+      if (len < 35) reasons.push("الوصف قصير جدًا؛ قد يُصنَّف كمكرر لعدم وضوح الهدف وآلية التنفيذ.");
+      if (len >= 35 && len < 80) reasons.push("الوصف متوسط؛ يُفضّل إضافة: (لمن؟ كيف؟ وما المؤشر؟).");
+      if (len >= 80) reasons.push("الوصف غني نسبيًا وهذا يساعد على تصنيف أدق.");
+
+      // تطوع / شراكة / تعاون (أولوية)
+      const hasVol = K.volunteering.some(w => text.includes(norm(w)));
+      const hasPart= K.partnership.some(w => text.includes(norm(w)));
+      const hasCoop= K.cooperation.some(w => text.includes(norm(w)));
+
+      // إشارات نوعية / مكررة
+      const quality = K.qualitySignals.filter(w => text.includes(norm(w))).length;
+      const repeated= K.repeatedSignals.filter(w => text.includes(norm(w))).length;
+
+      // حُكم
+      let category = "مبادرة مكررة";
+      let tone = "bad";
+
+      if (hasVol){
+        category = "مبادرة تطوعية";
+        tone = "warn";
+        reasons.push("تم رصد كلمات تدل على خدمة مجتمعية/تطوع.");
+      }
+      if (hasPart){
+        category = "مبادرة شراكة";
+        tone = "warn";
+        reasons.push("تم رصد كلمات تدل على شراكة مع جهة/مؤسسة.");
+      }
+      if (!hasPart && hasCoop){
+        category = "مبادرة تعاون";
+        tone = "warn";
+        reasons.push("تم رصد كلمات تدل على تعاون/تنفيذ مشترك بين فرق أو مدارس.");
+      }
+
+      // إذا ما كانت تطوع/شراكة/تعاون: نقرر نوعية/مكررة
+      if (!hasVol && !hasPart && !hasCoop){
+        if (quality >= 2 && repeated === 0 && len >= 70){
+          category = "مبادرة نوعية";
+          tone = "good";
+          reasons.push("يوجد إشارات قياس/تحليل/استدامة أو آلية واضحة.");
+        } else if (repeated >= 1 && quality === 0){
+          category = "مبادرة مكررة";
+          tone = "bad";
+          reasons.push("الوصف يشير إلى نشاط شائع بدون قياس أثر واضح.");
+        } else {
+          // وسط
+          category = (quality >= 1 && len >= 60) ? "مبادرة نوعية" : "مبادرة مكررة";
+          tone = (category.includes("نوعية")) ? "good" : "bad";
+          reasons.push(category.includes("نوعية")
+            ? "التصنيف نوعي مبدئيًا، ويمكن تعزيزه بإضافة مؤشرات رقمية واستدامة."
+            : "التصنيف مكرر مبدئيًا، ويمكن تحسينه بإضافة أهداف قابلة للقياس وخطة تنفيذ واضحة."
+          );
+        }
+      }
+
+      // سبب إضافي
+      if (quality === 0) reasons.push("لم تظهر مؤشرات قياس واضحة (مثل نسبة/قبلي-بعدي/عدد مستفيدين).");
+      if (quality >= 2) reasons.push("تم رصد أكثر من إشارة تدل على وجود قياس أثر/عمل منظم.");
+
+      return { category, tone, reasons };
+    }
+
+    function renderJudge(){
+      const s = $("judgeStatus");
+      s.className = "badge " + (state.categoryTone || "warn");
+      s.textContent = state.category ? state.category : "—";
+
+      const ul = $("judgeReasons");
+      ul.innerHTML = "";
+
+      const items = state.reasons?.length ? state.reasons : ["أدخلي الفكرة ثم اضغطي تحكيم."];
+      items.forEach(x=>{
+        const li = document.createElement("li");
+        li.textContent = x;
+        ul.appendChild(li);
+      });
+    }
+
+    /* =========================
+       ATTACHMENTS
+       - images stored as dataUrl (for print + export)
+       - other files stored as metadata only
+    ========================= */
+    function renderAttachments(){
+      const grid1 = $("attachGrid");
+      const grid2 = $("attachGrid2");
+      grid1.innerHTML = "";
+      grid2.innerHTML = "";
+
+      // صور
+      state.attachments.images.forEach((img, idx)=>{
+        const el = document.createElement("div");
+        el.className = "thumb";
+        el.innerHTML = `
+          <button class="x" title="إزالة">×</button>
+          <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" />
+          <div class="meta">${escapeHtml(img.name)}</div>
+        `;
+        el.querySelector(".x").onclick = ()=>{
+          state.attachments.images.splice(idx,1);
+          persistAttachments();
+          renderAttachments();
+        };
+        grid1.appendChild(el);
+
+        // نسخة في خطوة 2
+        const el2 = el.cloneNode(true);
+        el2.querySelector(".x").onclick = ()=>{
+          state.attachments.images.splice(idx,1);
+          persistAttachments();
+          renderAttachments();
+        };
+        grid2.appendChild(el2);
+      });
+
+      // ملفات غير الصور (عرض نصي داخل grid1 فقط)
+      state.attachments.files.forEach((f, idx)=>{
+        const el = document.createElement("div");
+        el.className = "thumb";
+        el.innerHTML = `
+          <button class="x" title="إزالة">×</button>
+          <div class="meta">
+            📎 <b>${escapeHtml(f.name)}</b><br>
+            <span style="opacity:.9">${escapeHtml(f.type || "ملف")}</span><br>
+            <span style="opacity:.75">${Math.round((f.size||0)/1024)} KB</span>
+          </div>
+        `;
+        el.querySelector(".x").onclick = ()=>{
+          state.attachments.files.splice(idx,1);
+          persistAttachments();
+          renderAttachments();
+        };
+        grid1.appendChild(el);
+      });
+    }
+
+    $("attachInput").addEventListener("change", async (e)=>{
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      for (const file of files){
+        if (file.type.startsWith("image/")){
+          if (state.attachments.images.length >= MAX_IMAGE_COUNT) {
+            alert("تم الوصول للحد الأقصى للصور (9).");
+            break;
+          }
+          const dataUrl = await readAsDataURL(file);
+          state.attachments.images.push({ name:file.name, type:file.type, dataUrl });
+        } else {
+          state.attachments.files.push({ name:file.name, type:file.type, size:file.size });
+        }
+      }
+      e.target.value = "";
+      persistAttachments();
+      renderAttachments();
+    });
+
+    function readAsDataURL(file){
+      return new Promise((resolve,reject)=>{
+        const r = new FileReader();
+        r.onload = ()=>resolve(String(r.result));
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function persistAttachments(){
+      localStorage.setItem(LS_ATTACH_KEY, JSON.stringify(state.attachments));
+    }
+    function restoreAttachments(){
+      try{
+        const a = JSON.parse(localStorage.getItem(LS_ATTACH_KEY) || "null");
+        if (a && a.images && a.files) state.attachments = a;
+      }catch{}
+    }
+
+    /* =========================
+       STEP 2 SUGGESTIONS (بناء تلقائي)
+    ========================= */
+    const SUGGEST = {
+      "مبادرة تطوعية": {
+        generalGoal: "تعزيز قيم العطاء والمسؤولية المجتمعية داخل المجتمع المدرسي.",
+        goals: ["تفعيل مشاركة المستفيدين في عمل تطوعي منظم", "رفع الوعي باحتياج مجتمعي محدد", "توثيق أثر المبادرة ورضا المستفيدين"],
+        steps: ["تحديد الاحتياج وخطة العمل وتوزيع الأدوار", "تنفيذ النشاط التطوعي وفق جدول زمني", "قياس الأثر وتوثيق النتائج والتكريم"],
+        kpis: ["عدد المشاركات في العمل التطوعي", "عدد المستفيدين المباشرين", "نسبة رضا المستفيدين ≥ 85%"]
+      },
+      "مبادرة شراكة": {
+        generalGoal: "بناء شراكات داعمة تسهم في رفع جودة المبادرات وتحقيق أهداف المدرسة.",
+        goals: ["تفعيل شراكة محددة بنطاق واضح", "تنفيذ نشاط/برنامج مشترك مع الجهة", "تحقيق أثر قابل للقياس من الشراكة"],
+        steps: ["تحديد الشريك وتوثيق نطاق التعاون", "تنفيذ الأنشطة المشتركة والمتابعة", "تقييم الشراكة واستدامتها"],
+        kpis: ["عدد الشراكات المفعلة", "عدد الأنشطة المشتركة", "تحقق مؤشر مستهدف (تحصيل/رضا/انضباط)"]
+      },
+      "مبادرة تعاون": {
+        generalGoal: "تفعيل التعاون وتبادل الخبرات بين الفرق/المدارس لتحسين نواتج التعلم أو جودة العمل.",
+        goals: ["تنظيم عمل تعاوني واضح الأدوار", "تبادل خبرات/موارد قابلة للتطبيق", "رفع مستوى الجودة عبر المتابعة والتقييم"],
+        steps: ["تشكيل فريق تعاون وتحديد الأدوار", "تنفيذ لقاءات/أنشطة مشتركة", "قياس الأثر وتوثيق الدروس المستفادة"],
+        kpis: ["عدد اللقاءات/الأنشطة المشتركة", "نسبة التطبيق داخل الصف/العمل", "رضا المشاركين ≥ 85%"]
+      },
+      "مبادرة نوعية": {
+        generalGoal: "تحقيق تحسين نوعي قابل للقياس في مجال محدد عبر خطة منظمة واستدامة واضحة.",
+        goals: ["رفع مؤشر مستهدف بشكل رقمي", "تطبيق تدخلات متنوعة مبنية على تشخيص", "توسيع الأثر عبر توثيق وتعميم التجربة"],
+        steps: ["تشخيص الوضع الحالي وتحديد خط أساس", "تنفيذ تدخلات (تعليمي/إداري/تقني) مع متابعة", "تحليل النتائج وتوثيق ونشر المخرجات"],
+        kpis: ["تحسن المؤشر المستهدف بنسبة محددة", "عدد الأنشطة/الساعات المنفذة", "نسبة رضا المستفيدين ≥ 90%"]
+      },
+      "مبادرة مكررة": {
+        generalGoal: "تحويل الفكرة إلى مبادرة ذات أثر عبر إضافة أهداف قابلة للقياس وخطة واستدامة.",
+        goals: ["صياغة هدف قابل للقياس مرتبط بالمستفيدين", "إضافة آلية تنفيذ منظمة وليست فعالية فقط", "إضافة مؤشرات أثر رقمية"],
+        steps: ["تحديد (المشكلة/الاحتياج) قبل التنفيذ", "تنفيذ النشاط وفق خطوات موثقة", "قياس أثر (قبلي/بعدي) وتوثيق النتائج"],
+        kpis: ["قياس قبلي/بعدي (نسبة/درجة)", "عدد المستفيدين الفعليين", "تحقق هدف بنسبة ≥ 80%"]
+      }
+    };
+
+    function autoFillStep2(){
+      const cat = state.category || "مبادرة مكررة";
+      const pack = SUGGEST[cat] || SUGGEST["مبادرة مكررة"];
+
+      if (!$("generalGoal").value) $("generalGoal").value = pack.generalGoal;
+
+      if (!$("goal1").value) $("goal1").value = pack.goals[0] || "";
+      if (!$("goal2").value) $("goal2").value = pack.goals[1] || "";
+      if (!$("goal3").value) $("goal3").value = pack.goals[2] || "";
+
+      if (!$("step1").value) $("step1").value = pack.steps[0] || "";
+      if (!$("step2").value) $("step2").value = pack.steps[1] || "";
+      if (!$("step3").value) $("step3").value = pack.steps[2] || "";
+
+      if (!$("kpi1").value) $("kpi1").value = pack.kpis[0] || "";
+      if (!$("kpi2").value) $("kpi2").value = pack.kpis[1] || "";
+      if (!$("kpi3").value) $("kpi3").value = pack.kpis[2] || "";
+    }
+
+    /* =========================
+       REPORT (بطاقة الطباعة)
+    ========================= */
+    function renderReportEmpty(){
+      $("rTitle").textContent = "—";
+      $("rMeta").textContent = "—";
+      $("rBadge").textContent = "—";
+      $("reportTable").innerHTML = "";
+    }
+
+    function buildReport(){
+      const ownerName = $("ownerName").value || "—";
+      const school = $("schoolName").value || "—";
+      const title = $("ideaTitle").value || "—";
+      const brief = $("ideaBrief").value || "—";
+      const createdAt = $("createdAt").value || nowString();
+      const cat = state.category || "—";
+
+      const goals = [$("goal1").value, $("goal2").value, $("goal3").value].filter(Boolean);
+      const steps = [$("step1").value, $("step2").value, $("step3").value].filter(Boolean);
+      const kpis  = [$("kpi1").value, $("kpi2").value, $("kpi3").value].filter(Boolean);
+
+      $("rTitle").textContent = title;
+      $("rMeta").textContent = `${ownerName} • ${school} • ${createdAt}`;
+      $("rBadge").textContent = cat;
+
+      const rows = [
+        ["اسم المبادرة", escapeHtml(title)],
+        ["التصنيف", escapeHtml(cat)],
+        ["الوصف المختصر", escapeHtml(brief)],
+        ["الفئة المستهدفة", escapeHtml($("targetGroup").value)],
+        ["نطاق التنفيذ", escapeHtml($("scope").value)],
+        ["المدة", escapeHtml($("duration").value || "—")],
+        ["عدد المستفيدين المتوقع", escapeHtml($("beneficiaries").value || "—")],
+        ["الهدف العام", escapeHtml($("generalGoal").value || "—")],
+        ["الأهداف الفرعية", goals.length ? goals.map(x=>"• "+escapeHtml(x)).join("<br>") : "—"],
+        ["آلية التنفيذ", steps.length ? steps.map(x=>"• "+escapeHtml(x)).join("<br>") : "—"],
+        ["الموارد المطلوبة", escapeHtml($("resources").value || "—")],
+        ["الاستدامة", escapeHtml($("sustainability").value || "—")],
+        ["مؤشرات قياس الأثر", kpis.length ? kpis.map(x=>"• "+escapeHtml(x)).join("<br>") : "—"],
+        ["مرفقات (ملفات غير الصور)", state.attachments.files.length
+          ? state.attachments.files.map(f=>"• "+escapeHtml(f.name)).join("<br>")
+          : "—"
+        ],
+      ];
+
+      $("reportTable").innerHTML = rows.map(([k,v])=>`
+        <tr>
+          <td class="key">${k}</td>
+          <td>${v}</td>
+        </tr>
+      `).join("");
+
+      // enable print
+      $("btnPrint").disabled = false;
+    }
+
+    /* =========================
+       SAVE / LOAD
+    ========================= */
+    function collectDoc(){
+      return {
+        v: 2,
+        createdAt: $("createdAt").value,
+        ownerName: $("ownerName").value,
+        schoolName: $("schoolName").value,
+        ideaTitle: $("ideaTitle").value,
+        ideaBrief: $("ideaBrief").value,
+        category: state.category,
+        reasons: state.reasons,
+        targetGroup: $("targetGroup").value,
+        scope: $("scope").value,
+        duration: $("duration").value,
+        beneficiaries: $("beneficiaries").value,
+        generalGoal: $("generalGoal").value,
+        goals: [$("goal1").value, $("goal2").value, $("goal3").value],
+        steps: [$("step1").value, $("step2").value, $("step3").value],
+        resources: $("resources").value,
+        sustainability: $("sustainability").value,
+        kpis: [$("kpi1").value, $("kpi2").value, $("kpi3").value],
+        attachments: state.attachments
+      };
+    }
+
+    function applyDoc(doc){
+      $("createdAt").value = doc.createdAt || nowString();
+      $("ownerName").value = doc.ownerName || "";
+      $("schoolName").value = doc.schoolName || "";
+      $("ideaTitle").value = doc.ideaTitle || "";
+      $("ideaBrief").value = doc.ideaBrief || "";
+
+      state.category = doc.category || "";
+      state.reasons = Array.isArray(doc.reasons) ? doc.reasons : [];
+      state.categoryTone = state.category.includes("نوعية") ? "good"
+                        : (state.category.includes("مكررة") ? "bad" : "warn");
+
+      $("targetGroup").value = doc.targetGroup || "طالبات";
+      $("scope").value = doc.scope || "داخل المدرسة";
+      $("duration").value = doc.duration || "";
+      $("beneficiaries").value = doc.beneficiaries || "";
+      $("generalGoal").value = doc.generalGoal || "";
+
+      const goals = doc.goals || [];
+      $("goal1").value = goals[0] || "";
+      $("goal2").value = goals[1] || "";
+      $("goal3").value = goals[2] || "";
+
+      const steps = doc.steps || [];
+      $("step1").value = steps[0] || "";
+      $("step2").value = steps[1] || "";
+      $("step3").value = steps[2] || "";
+
+      $("resources").value = doc.resources || "";
+      $("sustainability").value = doc.sustainability || "";
+
+      const kpis = doc.kpis || [];
+      $("kpi1").value = kpis[0] || "";
+      $("kpi2").value = kpis[1] || "";
+      $("kpi3").value = kpis[2] || "";
+
+      if (doc.attachments) state.attachments = doc.attachments;
+
+      renderJudge();
+      renderAttachments();
+
+      $("btnToStep2").disabled = !state.category;
+      $("finalCategory").value = state.category || "";
+      buildReport();
+      setStep(2);
+    }
+
+    function saveLocal(){
+      const doc = collectDoc();
+      localStorage.setItem(LS_KEY, JSON.stringify(doc));
+      localStorage.setItem(LS_ATTACH_KEY, JSON.stringify(state.attachments));
+      alert("تم الحفظ محليًا على هذا المتصفح.");
+    }
+
+    function restoreLocal(){
+      try{
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return;
+        const doc = JSON.parse(raw);
+        applyDoc(doc);
+      }catch{}
+    }
+
+    function exportJSON(){
+      const doc = collectDoc();
+      const blob = new Blob([JSON.stringify(doc, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `initiative-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importJSON(file){
+      const text = await file.text();
+      const doc = JSON.parse(text);
+      applyDoc(doc);
+    }
+
+    /* =========================
+       PRINT / PDF
+       - open printable window (includes attached images)
+    ========================= */
+    function printPdf(){
+      buildReport();
+
+      const doc = collectDoc();
+      const imgHtml = (doc.attachments?.images || []).map(img => `
+        <div style="border:1px solid #ddd;border-radius:12px;overflow:hidden;">
+          <img src="${img.dataUrl}" style="width:100%;height:180px;object-fit:cover;display:block;" />
+          <div style="padding:8px 10px;font-size:12px;color:#444;">${escapeHtml(img.name)}</div>
+        </div>
+      `).join("");
+
+      const goals = doc.goals.filter(Boolean).map(x=>`• ${escapeHtml(x)}`).join("<br>") || "—";
+      const steps = doc.steps.filter(Boolean).map(x=>`• ${escapeHtml(x)}`).join("<br>") || "—";
+      const kpis  = doc.kpis.filter(Boolean).map(x=>`• ${escapeHtml(x)}`).join("<br>") || "—";
+      const files = (doc.attachments?.files || []).map(f=>`• ${escapeHtml(f.name)}`).join("<br>") || "—";
+
+      const rows = [
+        ["اسم المبادرة", escapeHtml(doc.ideaTitle || "—")],
+        ["التصنيف", escapeHtml(doc.category || "—")],
+        ["الوصف المختصر", escapeHtml(doc.ideaBrief || "—")],
+        ["صاحبة المبادرة", escapeHtml(doc.ownerName || "—")],
+        ["المدرسة/الجهة", escapeHtml(doc.schoolName || "—")],
+        ["التاريخ", escapeHtml(doc.createdAt || nowString())],
+        ["الفئة المستهدفة", escapeHtml(doc.targetGroup || "—")],
+        ["نطاق التنفيذ", escapeHtml(doc.scope || "—")],
+        ["المدة", escapeHtml(doc.duration || "—")],
+        ["عدد المستفيدين المتوقع", escapeHtml(doc.beneficiaries || "—")],
+        ["الهدف العام", escapeHtml(doc.generalGoal || "—")],
+        ["الأهداف الفرعية", goals],
+        ["آلية التنفيذ", steps],
+        ["الموارد المطلوبة", escapeHtml(doc.resources || "—")],
+        ["الاستدامة", escapeHtml(doc.sustainability || "—")],
+        ["مؤشرات قياس الأثر", kpis],
+        ["ملفات مرفقة (غير الصور)", files],
+      ];
+
+      const tableHtml = rows.map(([k,v])=>`
+        <tr>
+          <td style="width:32%;background:#f3f3f3;font-weight:800;">${k}</td>
+          <td>${v}</td>
+        </tr>
+      `).join("");
+
+      const w = window.open("", "_blank", "noopener,noreferrer");
+      if (!w) { alert("تعذر فتح نافذة الطباعة. اسمحي بالنوافذ المنبثقة."); return; }
+
+      const html = `
+      <!doctype html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <title>بطاقة المبادرة للطباعة</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <style>
+          body{ font-family:Cairo,Arial; margin:24px; color:#111; }
+          .wrap{ max-width:980px; margin:0 auto; }
+          .head{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+          .title{ font-size:18px; font-weight:900; }
+          .meta{ font-size:12px; color:#444; margin-top:4px; line-height:1.6; }
+          .badge{ padding:6px 10px; border:1px solid #777; border-radius:999px; font-weight:900; font-size:12px; white-space:nowrap; }
+          .tools{ margin:14px 0 10px; display:flex; gap:8px; flex-wrap:wrap; }
+          button{ border:1px solid #777; background:#fff; color:#111; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:800; }
+          .note{ font-size:12px; color:#444; margin-top:4px; }
+          table{ width:100%; border-collapse:collapse; margin-top:12px; }
+          td{ border:1px solid #333; padding:10px; vertical-align:top; font-size:13px; line-height:1.75; }
+          .imgs{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:10px; margin-top:12px; }
+          @media (max-width:900px){ .imgs{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
+          @media (max-width:520px){ .imgs{ grid-template-columns: 1fr; } }
+          @media print { .tools,.note{ display:none !important; } body{ margin:16px; } }
+        </style>
+      </head>
+      <body>
+        <div class="wrap">
+          <div class="tools">
+            <button onclick="window.print()">طباعة / حفظ PDF</button>
+            <button onclick="window.close()">إغلاق</button>
+          </div>
+          <div class="note">لحفظ PDF: من نافذة الطباعة اختاري <b>Save as PDF</b>.</div>
+
+          <div class="head">
+            <div>
+              <div class="title">${escapeHtml(doc.ideaTitle || "بطاقة مبادرة")}</div>
+              <div class="meta">${escapeHtml(`${doc.ownerName||"—"} • ${doc.schoolName||"—"} • ${doc.createdAt||nowString()}`)}</div>
+            </div>
+            <div class="badge">${escapeHtml(doc.category || "—")}</div>
+          </div>
+
+          <table>${tableHtml}</table>
+
+          <h3 style="margin:14px 0 6px;">الصور المرفقة</h3>
+          <div class="imgs">${imgHtml || "<div style='color:#444;font-size:13px;'>— لا توجد صور —</div>"}</div>
+        </div>
+
+        <script>
+          setTimeout(()=>window.print(), 600);
+        </script>
+      </body>
+      </html>
+      `;
+      w.document.open(); w.document.write(html); w.document.close();
+    }
+
+    /* =========================
+       EVENTS
+    ========================= */
+    $("btnJudge").addEventListener("click", ()=>{
+      const title = $("ideaTitle").value;
+      const brief = $("ideaBrief").value;
+
+      if (!norm(title) && !norm(brief)){
+        alert("فضلاً أدخلي اسم المبادرة أو وصفًا موجزًا.");
+        return;
+      }
+
+      const res = judgeIdea(title, brief);
+      state.category = res.category;
+      state.categoryTone = res.tone;
+      state.reasons = res.reasons;
+
+      $("btnToStep2").disabled = false;
+
+      renderJudge();
+
+      // reflect in step 2
+      $("finalCategory").value = state.category;
+    });
+
+    $("btnToStep2").addEventListener("click", ()=>{
+      // انتقال للمرحلة 2 مع اقتراحات
+      $("createdAt").value = $("createdAt").value || nowString();
+      $("finalCategory").value = state.category || "";
+      autoFillStep2();
+
+      renderAttachments();
+      setStep(2);
+    });
+
+    $("btnBack1").addEventListener("click", ()=>setStep(1));
+
+    $("btnBuildReport").addEventListener("click", ()=>{
+      buildReport();
+      alert("تم تجهيز البطاقة. استخدمي زر (طباعة / PDF) من الأعلى.");
+    });
+
+    $("btnSaveLocal").addEventListener("click", saveLocal);
+    $("btnExport").addEventListener("click", exportJSON);
+
+    $("importFile").addEventListener("change", async (e)=>{
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try{
+        await importJSON(f);
+        alert("تم الاستيراد بنجاح.");
+      }catch{
+        alert("تعذر استيراد الملف. تأكدي أنه JSON صحيح.");
+      }
+      e.target.value = "";
+    });
+
+    $("btnNew").addEventListener("click", ()=>{
+      if (!confirm("بدء مستند جديد؟ سيتم مسح البيانات الحالية.")) return;
+      clearAll();
+    });
+
+    $("btnPrint").addEventListener("click", printPdf);
+
+    // restore local at start
+    restoreAttachments();
+    renderAttachments();
+    renderJudge();
+    restoreLocal();
+
+    // If restored to step 2, keep print enabled
+    if (state.category) {
+      $("btnToStep2").disabled = false;
+      $("finalCategory").value = state.category;
+    }
+  </script>
+</body>
+</html>
